@@ -1,0 +1,150 @@
+{
+  "name": "canada-population",
+  "title": "Canada Population, Quarterly since 1946, by Province",
+  "description": "Canada's population grew by a record 1.2 million in the year to April 2024, then growth all but stopped: just 136,000 in the year to October 2026, and the population even dipped slightly in late 2025. Quarterly population estimates for Canada since 1946 and every province and territory since 1951, from Statistics Canada; 41.9 million in October 2026. Updated quarterly.",
+  "licenses": [
+    {
+      "name": "CC-BY-4.0",
+      "path": "https://creativecommons.org/licenses/by/4.0/",
+      "title": "Statistics Canada Open Licence (reuse including commercial, with attribution: \"Source: Statistics Canada, Table 17-10-0009-01\"), https://www.statcan.gc.ca/en/terms-conditions/open-licence"
+    }
+  ],
+  "sources": [
+    {
+      "title": "Statistics Canada, Table 17-10-0009-01 Population estimates, quarterly",
+      "path": "https://www150.statcan.gc.ca/t1/tbl1/en/tv.action?pid=1710000901"
+    }
+  ],
+  "upkeep": {
+    "mode": "living",
+    "refresh": "quarterly",
+    "workflow": ".github/workflows/update.yml"
+  },
+  "status": "monitored",
+  "resources": [
+    {
+      "name": "population",
+      "path": "data/population.csv",
+      "title": "Population of Canada and its provinces and territories, quarterly",
+      "mediatype": "text/csv",
+      "encoding": "utf-8",
+      "schema": {
+        "primaryKey": [
+          "date",
+          "region"
+        ],
+        "fields": [
+          {
+            "name": "date",
+            "type": "date",
+            "description": "Date of the estimate: the first day of the quarter (1 January, 1 April, 1 July, 1 October)."
+          },
+          {
+            "name": "region",
+            "type": "string",
+            "description": "Canada, a province or a territory. Northwest Territories and Nunavut are combined before July 1991 (\"Northwest Territories including Nunavut\") and separate from then."
+          },
+          {
+            "name": "population",
+            "type": "integer",
+            "description": "Estimated population, persons."
+          },
+          {
+            "name": "status",
+            "type": "string",
+            "description": "Statistics Canada status symbol for the value; blank when none."
+          }
+        ]
+      }
+    }
+  ],
+  "views": [
+    {
+      "name": "growth",
+      "title": "Canada grew by a record 1.2 million people in a year, then almost stopped growing",
+      "description": "Change in Canada's population over the previous 12 months, by quarter, since 1947 (Statistics Canada). The 1949 jump is Newfoundland joining Canada.",
+      "resources": [
+        "population"
+      ],
+      "specType": "vega-lite",
+      "spec": {
+        "width": "container",
+        "height": 320,
+        "transform": [
+          {
+            "filter": "datum.region == 'Canada'"
+          },
+          {
+            "calculate": "toNumber(datum.population)",
+            "as": "pop"
+          },
+          {
+            "window": [
+              {
+                "op": "lag",
+                "param": 4,
+                "field": "pop",
+                "as": "prev"
+              }
+            ],
+            "sort": [
+              {
+                "field": "date"
+              }
+            ]
+          },
+          {
+            "filter": "datum.prev != null"
+          },
+          {
+            "calculate": "(datum.pop - datum.prev) / 1e6",
+            "as": "growth"
+          }
+        ],
+        "mark": {
+          "type": "bar",
+          "color": "#b91c1c",
+          "width": 2
+        },
+        "encoding": {
+          "x": {
+            "field": "date",
+            "type": "temporal",
+            "axis": {
+              "title": null,
+              "format": "%Y",
+              "tickCount": 9
+            }
+          },
+          "y": {
+            "field": "growth",
+            "type": "quantitative",
+            "axis": {
+              "title": "Population change over 12 months (millions)"
+            }
+          },
+          "tooltip": [
+            {
+              "field": "date",
+              "type": "temporal",
+              "format": "%b %Y",
+              "title": "Quarter"
+            },
+            {
+              "field": "growth",
+              "type": "quantitative",
+              "format": ".2f",
+              "title": "Change (millions)"
+            },
+            {
+              "field": "pop",
+              "type": "quantitative",
+              "format": ",",
+              "title": "Population"
+            }
+          ]
+        }
+      }
+    }
+  ]
+}
