@@ -5,7 +5,7 @@
   "licenses": [
     {
       "name": "CC-BY-4.0",
-      "path": "https://creativecommons.org/licenses/by/4.0/",
+      "path": "https://www.statcan.gc.ca/en/terms-conditions/open-licence",
       "title": "Statistics Canada Open Licence (reuse including commercial, with attribution: \"Source: Statistics Canada, Table 17-10-0009-01\"), https://www.statcan.gc.ca/en/terms-conditions/open-licence"
     }
   ],
@@ -62,7 +62,7 @@
     {
       "name": "growth",
       "title": "Canada grew by a record 1.2 million people in a year, then almost stopped growing",
-      "description": "Change in Canada's population over the previous 12 months, by quarter, since 1947 (Statistics Canada). The 1949 jump is Newfoundland joining Canada.",
+      "description": "Change in Canada's population over the previous 12 months, by quarter, since 1947 (Statistics Canada). The 1949 jump is Newfoundland joining Canada; the 1971-72 spike is a change of method (estimates adjusted for census undercount from July 1971).",
       "resources": [
         "population"
       ],
